@@ -33,30 +33,40 @@ from a02_summary_prompt_shared import (
 
 from m03_api_key_manager import api_key_manager
 
-# 要約: 既定のモデル試行順（m03_gemini_model_fallback 未導入時、または要約専用）
-_DEFAULT_SUMMARY_MODELS: tuple[str, ...] = (
-    "gemini-3.5-flash-lite",
-    "gemini-3.1-flash-lite",
-)
-
-_DEFAULT_TRUTH_MODELS: tuple[str, ...] = (
-    "gemini-2.5-flash-lite",
-    "gemini-3.5-flash",
-)
-
 try:
-    from m03_gemini_model_fallback import get_gemini_model_fallback_chain
+    from m03_gemini_model_fallback import (
+        FREE_TIER_GROUNDING_MODELS,
+        FREE_TIER_SUMMARY_MODELS,
+        get_gemini_model_fallback_chain,
+    )
 except ImportError:
+    FREE_TIER_SUMMARY_MODELS = (
+        "gemini-3.5-flash-lite",
+        "gemini-3.1-flash-lite",
+    )
+    FREE_TIER_GROUNDING_MODELS = (
+        "gemini-2.5-flash-lite",
+        "gemini-2.5-flash",
+    )
     get_gemini_model_fallback_chain = None  # type: ignore[misc, assignment]
 
 
 def _summary_model_chain() -> tuple[str, ...]:
-    """要約用モデル列。m03 があるときは get_gemini_model_fallback_chain(for_summary=True)、なければ既定4種。"""
+    """要約用モデル列（無料枠: 3.5/3.1 flash-lite。検索グラウンディングは使わない）。"""
     if get_gemini_model_fallback_chain is not None:
         chain = get_gemini_model_fallback_chain(for_summary=True)
         if chain:
             return chain
-    return _DEFAULT_SUMMARY_MODELS
+    return FREE_TIER_SUMMARY_MODELS
+
+
+def _default_truth_models() -> tuple[str, ...]:
+    """真実度（Google Search）用。無料枠では 2.5 flash / flash-lite のみ grounding 可。"""
+    if get_gemini_model_fallback_chain is not None:
+        chain = get_gemini_model_fallback_chain(for_grounding=True)
+        if chain:
+            return chain
+    return FREE_TIER_GROUNDING_MODELS
 
 
 def _verify_model_chain() -> tuple[str, ...]:
@@ -77,9 +87,9 @@ def _truth_model_chain() -> tuple[str, ...]:
         if parts:
             chain = parts
         else:
-            chain = _DEFAULT_TRUTH_MODELS
+            chain = _default_truth_models()
     else:
-        chain = _DEFAULT_TRUTH_MODELS
+        chain = _default_truth_models()
     try:
         n = int((os.getenv("GEMINI_TRUTH_MAX_MODELS") or "2").strip())
         n = max(1, n)

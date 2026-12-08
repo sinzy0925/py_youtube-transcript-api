@@ -98,6 +98,7 @@ GOOGLE_API_KEY_3="あなたのAPIキー3"
 
 - **`GOOGLE_API_KEY`**: [Google AI Studio](https://aistudio.google.com/) 等で発行した **Gemini 用 API キー**。
 - **`TRUTH_ASSESSMENT_GROUNDING`**: `1` で要約**後**に要約文ベースの真実度（Google 検索）を試行（`0` でオフ）。
+- **モデル（無料枠の目安・2026）**: 要約は `gemini-3.5-flash-lite` → `gemini-3.1-flash-lite`（`m03_gemini_model_fallback.py`）。Google 検索グラウンディングは無料枠では **`gemini-2.5-flash-lite` / `gemini-2.5-flash` のみ**（合算 500 RPD）。Gemini 3.x の grounding は請求リンクが必要。有料プロジェクトは `.env` に `GEMINI_PAID_TIER=1`。
 - **`TRUTH_FALLBACK_ON_SEARCH_FAIL`**: `0`（既定）で検索失敗時に JSON のみ等へ落とさない。失敗時は `【真実度確認】 失敗` と表示し要約は保存。
 - **`TRUTH_DELAY_AFTER_SUMMARY_SEC`**: 要約成功後、真実度開始前の待機秒（既定 `30`）。要約で使ったキーの**次**から真実度を開始。
 - **`TRUTH_ALWAYS_ROTATE_KEY`**: `1`（既定）で真実度のリトライ・モデル切替のたびに API キーをローテーション。ログに `key#N/M GOOGLE_API_KEY_X` 形式で表示。

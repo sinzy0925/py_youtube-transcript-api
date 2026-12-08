@@ -42,13 +42,13 @@ _DEFAULT_MODEL = "gemini-2.5-flash-lite"
 _ALL_KEYS_MAX = 10
 
 # --models 2.0,2.5,3.1,3.5 または --model-suite の既定列
+# 無料枠で Google Search grounding が使えるのは 2.5-flash / 2.5-flash-lite のみ（合算 500 RPD）
 _MODEL_SUITE: dict[str, tuple[str, ...]] = {
-    "2.0": ("gemini-2.0-flash",),
     "2.5": ("gemini-2.5-flash-lite", "gemini-2.5-flash"),
     "3.1": ("gemini-3.1-flash-lite",),
-    "3.5": ("gemini-3.5-flash-lite", "gemini-3.5-flash"),
+    "3.5": ("gemini-3.5-flash-lite",),
 }
-_DEFAULT_SUITE_ORDER = ("2.0", "2.5", "3.1", "3.5")
+_DEFAULT_SUITE_ORDER = ("2.5", "3.1", "3.5")
 
 
 def _short_model_label(model: str) -> str:

@@ -76,14 +76,12 @@ def _default_model() -> str:
     try:
         from m03_gemini_model_fallback import get_gemini_model_fallback_chain
 
-        chain = get_gemini_model_fallback_chain(for_summary=True)
+        chain = get_gemini_model_fallback_chain(for_grounding=True)
         if chain:
             return chain[0]
     except ImportError:
         pass
-    #return os.getenv("SEARCH_GOOGLE_MODEL", "gemini-3-flash-preview")
-    #return os.getenv("SEARCH_GOOGLE_MODEL", "gemini-2.5-flash-lite")
-    return os.getenv("SEARCH_GOOGLE_MODEL", "gemini-2.5-flash")
+    return os.getenv("SEARCH_GOOGLE_MODEL", "gemini-2.5-flash-lite")
 
 
 def _build_instruction() -> str:
@@ -114,7 +112,7 @@ def main() -> int:
     p.add_argument(
         "--model",
         default="",
-        help="Gemini モデル ID（省略時はフォールバック列の先頭 or gemini-3-flash-preview）",
+        help="Gemini モデル ID（省略時はグラウンディング列の先頭、無料枠既定 gemini-2.5-flash-lite）",
     )
     args = p.parse_args()
     path: Path = args.transcript
